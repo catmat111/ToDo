@@ -1,0 +1,76 @@
+<% content_for :title, "Importar contactos do LinkedIn" %>
+<p class="breadcrumb"><%= link_to "Contactos", contacts_path %></p>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Importar do LinkedIn</h1>
+    <p class="page-header__subtitle">Traz os recrutadores com quem estás ligado para os teus contactos.</p>
+  </div>
+</div>
+
+<%# EU/EEA members: straight from LinkedIn, no file (Member Data Portability API). %>
+<section class="card card--mustard ci-api" aria-labelledby="ci-api">
+  <h2 class="card__title" id="ci-api">Ligação direta ao LinkedIn <span class="badge">UE</span></h2>
+  <% if Current.user.linkedin_token.present? %>
+    <p class="small muted">Token guardado. A app lê só as tuas conexões, com a tua autorização.</p>
+    <div class="cluster">
+      <%= button_to contact_import_path, params: { source: "linkedin_api" }, class: "btn btn--primary", form: { data: { turbo: false } } do %>
+        <%= icon :refresh, size: 16 %> Buscar conexões do LinkedIn
+      <% end %>
+      <%= button_to "Remover token", token_contact_import_path, method: :delete, class: "btn btn--ghost btn--sm",
+            form: { data: { turbo_confirm: "Remover o token do LinkedIn?" } } %>
+    </div>
+  <% else %>
+    <p class="small">Como estás na UE, o LinkedIn deixa-te ler as tuas conexões por API (regras do Digital Markets Act). Uma vez só:</p>
+    <ol class="li-steps small">
+      <li>Em <a href="https://www.linkedin.com/developers/apps/new" target="_blank" rel="noopener noreferrer">LinkedIn Developers</a>, cria uma app. Na página da empresa escolhe
+        <strong>«Member Data Portability (Member) Default Company»</strong> (não cries uma página nova).</li>
+      <li>No separador <strong>Products</strong> da app, pede acesso a <strong>Member Data Portability API (Member)</strong> e aceita os termos.</li>
+      <li>Em <a href="https://www.linkedin.com/developers/tools/oauth" target="_blank" rel="noopener noreferrer">OAuth Token Tools</a> → <strong>Create token</strong>: escolhe a app, marca o scope
+        <code>r_dma_portability_self_serve</code> (às vezes aparece como <code>r_dma_portability_member</code>), entra e carrega em <strong>Allow</strong>.</li>
+      <li>Copia o token e cola-o aqui. Na primeira vez, o LinkedIn pode demorar umas horas a preparar os dados.</li>
+    </ol>
+    <%= form_with url: token_contact_import_path, method: :patch, class: "ci-token", data: { turbo: false } do |f| %>
+      <%= f.password_field :linkedin_token, placeholder: "Cola aqui o access token", autocomplete: "off", required: true, "aria-label": "Access token do LinkedIn" %>
+      <%= f.button "Guardar token", class: "btn btn--secondary" %>
+    <% end %>
+  <% end %>
+</section>
+
+<p class="ci-or small muted">— ou, se preferires, com o ficheiro —</p>
+
+<div class="grid grid--2">
+  <section class="card card--accent" aria-labelledby="ci-steps">
+    <h2 class="card__title" id="ci-steps">1. Pede as tuas conexões ao LinkedIn</h2>
+    <ol class="li-steps">
+      <li>No LinkedIn, abre <strong>Eu → Definições e privacidade</strong>.</li>
+      <li>Vai a <strong>Privacidade dos dados → Obter uma cópia dos seus dados</strong>.</li>
+      <li>Escolhe <strong>«Quer algo em particular?»</strong> e marca só <strong>Conexões</strong> (Connections).</li>
+      <li>Clica em <strong>Pedir arquivo</strong>. Para as conexões, o email costuma chegar em cerca de 10 minutos.</li>
+      <li>Descarrega o ZIP e abre o ficheiro <code>Connections.csv</code>.</li>
+    </ol>
+    <p class="small muted">
+      O LinkedIn não deixa apps pessoais lerem as tuas conexões, por isso é preciso este ficheiro.
+      A app nunca usa a tua password nem acede à tua conta. O email só vem para quem o partilha contigo.
+    </p>
+  </section>
+
+  <section class="card card--olive" aria-labelledby="ci-upload">
+    <h2 class="card__title" id="ci-upload">2. Carrega o ficheiro</h2>
+    <%= form_with url: contact_import_path, multipart: true, class: "form", data: { turbo: false } do |f| %>
+      <div class="field">
+        <%= f.label :file, "Connections.csv", class: "field__label" %>
+        <%= f.file_field :file, accept: ".csv,text/csv", required: true %>
+      </div>
+      <ul class="small li-what">
+        <li>A seguir vês a lista: os recrutadores (pelo cargo) já vêm marcados.</li>
+        <li>Podes desmarcar ou juntar outras pessoas antes de importar.</li>
+        <li>Cada contacto fica com cargo, empresa e link do perfil; a empresa é criada se ainda não existir.</li>
+        <li>Quem já está nos teus contactos não é duplicado.</li>
+      </ul>
+      <div class="form__actions">
+        <%= f.button class: "btn btn--primary" do %><%= icon :search, size: 16 %> Ver conexões<% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

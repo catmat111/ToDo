@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -108,7 +108,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_100000) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "last_message_at"
+    t.text "last_message_excerpt"
+    t.boolean "awaiting_reply", default: false, null: false
+    t.datetime "reply_dismissed_at"
+    t.boolean "last_message_from_me", default: false, null: false
     t.index ["company_id"], name: "index_contacts_on_company_id"
+    t.index ["user_id", "last_message_at"], name: "index_contacts_on_user_id_and_last_message_at"
     t.index ["user_id"], name: "index_contacts_on_user_id"
   end
 
@@ -396,6 +402,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_100000) do
     t.datetime "updated_at", null: false
     t.integer "follow_up_after_days", default: 7, null: false
     t.boolean "linkedin_app"
+    t.text "linkedin_token"
+    t.datetime "linkedin_messages_synced_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

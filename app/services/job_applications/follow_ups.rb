@@ -1,11 +1,11 @@
 module JobApplications
   # Daily (config/recurring.yml): for applications still "applied" with no news for the
-  # user's follow_up_after_days, create one "Follow-up" task for today and notify.
-  # Each application gets at most one automatic follow-up (follow_up_suggested_at), only
-  # while it is still worth it (sent at most MAX_AGE ago), and the user gets ONE summary
-  # notification per run instead of one per application.
+  # user's follow_up_after_days, send ONE summary notification ("12 candidaturas sem
+  # resposta") — no tasks, which flooded "Hoje" when many applications went quiet at once.
+  # Each application is suggested at most once (follow_up_suggested_at), only while it is
+  # still worth it (sent at most MAX_AGE ago).
   #
-  #   JobApplications::FollowUps.call  # => number of follow-ups created
+  #   JobApplications::FollowUps.call  # => number of applications suggested
   class FollowUps
     MAX_AGE = 30.days
     # Created together with "applied" by imports; not news from the company.
@@ -22,7 +22,7 @@ module JobApplications
     def call
       created = 0
       User.where("follow_up_after_days > 0").find_each do |user|
-        done = due_for(user).select { |application| create_follow_up(user, application) }
+        done = due_for(user).select { |application| mark(application) }
         notify(user, done) if done.any?
         created += done.size
       end
@@ -44,22 +44,9 @@ module JobApplications
         end
       end
 
-      def create_follow_up(user, application)
-        Time.use_zone(user.time_zone) do
-          ActiveRecord::Base.transaction do
-            user.tasks.create!(
-              title: "Follow-up: #{application.title}".truncate(200),
-              description: description(user, application),
-              task_type: "job", job_application: application,
-              due_at: Time.zone.now.end_of_day.change(sec: 0) # "today", no specific hour
-            )
-            application.update_columns(follow_up_suggested_at: @now)
-          end
-        end
+      def mark(application)
+        application.update_columns(follow_up_suggested_at: @now)
         true
-      rescue ActiveRecord::RecordInvalid => e
-        Rails.logger.warn("[follow_ups] application #{application.id}: #{e.message}")
-        false
       end
 
       def notify(user, applications)
@@ -67,15 +54,8 @@ module JobApplications
         user.notifications.create!(
           notification_type: "application", notifiable: (applications.first if applications.one?),
           title: applications.one? ? "Sem resposta de #{names.first}" : "#{applications.size} candidaturas sem resposta",
-          body: "Passaram #{user.follow_up_after_days} dias sem notícias de #{names.first(3).to_sentence(last_word_connector: " e ")}#{" e outras" if names.size > 3}. Criei tarefas de follow-up para hoje."
+          body: "Passaram #{user.follow_up_after_days} dias sem notícias de #{names.first(3).to_sentence(last_word_connector: " e ")}#{" e outras" if names.size > 3}. Talvez valha a pena enviar um follow-up."
         )
-      end
-
-      def description(user, application)
-        contact = application.contact
-        lines = [ "Candidatura enviada a #{I18n.l(application.applied_at.in_time_zone(user.time_zone).to_date, format: :long)}, sem resposta desde então." ]
-        lines << "Contacto: #{contact.name}#{" — #{contact.email}" if contact.email}" if contact
-        lines.join("\n")
       end
   end
 end

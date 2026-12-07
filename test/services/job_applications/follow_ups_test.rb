@@ -12,21 +12,21 @@ class JobApplications::FollowUpsTest < ActiveSupport::TestCase
     app
   end
 
-  test "creates one follow-up task for silent applications, only once" do
+  test "notifies once about silent applications, without creating tasks" do
     silent = sent("Sem notícias", 10)
     sent("Recente", 3)
     with_news = sent("Com nota", 10)
     with_news.job_application_events.create!(event_type: "note", occurred_at: 5.days.ago, notes: "Liguei")
 
-    assert_difference -> { @user.tasks.count } => 1, -> { @user.notifications.count } => 1 do
-      assert_equal 1, JobApplications::FollowUps.call
+    assert_difference -> { @user.notifications.count } => 1 do
+      assert_no_difference -> { @user.tasks.count } do
+        assert_equal 1, JobApplications::FollowUps.call
+      end
     end
-    task = @user.tasks.last
-    assert_equal "Follow-up: Sem notícias", task.title
-    assert_equal silent, task.job_application
+    assert_equal "Sem resposta de ACME", @user.notifications.last.title
     assert silent.reload.follow_up_suggested_at.present?
 
-    assert_no_difference -> { @user.tasks.count } do
+    assert_no_difference -> { @user.notifications.count } do
       JobApplications::FollowUps.call
     end
   end

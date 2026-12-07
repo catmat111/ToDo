@@ -30,6 +30,16 @@ production:
     queue: default
     schedule: every day at 9am
 
+  linkedin_applications_sync:
+    class: LinkedinApplicationsSyncJob
+    queue: default
+    schedule: every day at 8am
+  linkedin_messages_sync:
+    class: LinkedinApplicationsSyncJob
+    args: [ "messages" ]
+    queue: default
+    schedule: every 30 minutes
+
 development:
   reminder_dispatch:
     class: ReminderDispatchJob
@@ -47,3 +57,12 @@ development:
     class: FollowUpReminderJob
     queue: default
     schedule: every day at 9am
+  linkedin_applications_sync:
+    class: LinkedinApplicationsSyncJob
+    queue: default
+    schedule: every day at 8am
+  linkedin_messages_sync:
+    class: LinkedinApplicationsSyncJob
+    args: [ "messages" ]
+    queue: default
+    schedule: every 30 minutes

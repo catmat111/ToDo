@@ -19,3 +19,44 @@
 .company-row__bar { width: 120px; height: 8px; border-radius: 4px; background: var(--color-surface-2); overflow: hidden; }
 .company-row__bar > span { display: block; height: 100%; background: var(--color-primary); border-radius: 4px; }
 @media (max-width: 520px) { .company-row__bar { width: 64px; } }
+
+/* Importing contacts from LinkedIn (Connections.csv) */
+.ci-group { margin-bottom: var(--space-5); }
+.ci-group__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-2); }
+.ci-table td:first-child { width: 36px; }
+.ci-name { font-weight: 600; cursor: pointer; margin-right: var(--space-2); }
+.ci-actions {
+  position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--space-2);
+  padding: var(--space-3) 0; background: linear-gradient(transparent, var(--color-bg) 35%);
+}
+.ci-api { margin-bottom: var(--space-4); }
+.ci-api .card__title { display: flex; align-items: center; gap: var(--space-2); }
+.ci-token { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.ci-token input { flex: 1 1 260px; min-width: 0; }
+.ci-or { text-align: center; margin: var(--space-2) 0 var(--space-4); }
+
+/* Contacts page: recruiters who wrote on LinkedIn, waiting ones stand out */
+.contact-inbox { margin-bottom: var(--space-6); }
+.contact-inbox__title { display: flex; align-items: center; gap: var(--space-2); font-size: 1.35rem; margin: 0 0 var(--space-3); }
+.contact-inbox__synced { display: block; font-size: 0.8rem; color: var(--color-text-muted); margin-top: 2px; }
+.contact-inbox__list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.contact-msg {
+  display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 14px;
+}
+.contact-msg--waiting {
+  border-color: color-mix(in srgb, var(--terracotta) 45%, var(--color-border)); border-left: 4px solid var(--terracotta);
+  background: color-mix(in srgb, var(--terracotta) 6%, var(--color-surface)); box-shadow: 0 6px 18px rgba(56, 44, 35, 0.08);
+}
+.contact-msg__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.contact-msg__name { font-weight: 700; }
+.contact-msg__when { font-size: 0.78rem; color: var(--color-text-muted); white-space: nowrap; }
+.contact-msg__role { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.contact-msg__text { margin: var(--space-1) 0; font-style: italic; color: var(--color-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.contact-msg__me { font-style: normal; font-weight: 600; color: var(--color-text-muted); }
+.contact-msg__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: auto; }
+.contact-msg__actions { display: flex; align-items: center; gap: var(--space-1); }
+.contact-msg__actions form { display: contents; }
+.contact-msg__actions .btn { white-space: nowrap; }
+.contact-msg__done { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1.5px solid var(--color-border-strong, currentColor); background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.contact-msg__done:hover, .contact-msg__done:focus-visible { background: var(--color-success, #6E7A3A); border-color: transparent; color: #fff; }

@@ -67,8 +67,17 @@ Rails.application.routes.draw do
     resources :job_filters, only: %i[create update destroy]
   end
   resources :companies
+  # Contacts from LinkedIn: Connections.csv, or the EU portability API with the user's token
+  resource :contact_import, only: %i[new create], path: "contacts/import" do
+    patch :token
+    delete :token, action: :forget_token
+  end
   resources :contacts, except: :show do
-    member { post :follow_up }
+    post :linkedin_messages, on: :collection # who wrote to me on LinkedIn (portability API)
+    member do
+      post :follow_up
+      patch :dismiss_reply # "Concluído": a LinkedIn message that needs no answer
+    end
   end
   # Replies from companies, read (read-only) from one Gmail label.
   resources :email_messages, only: :index, path: "replies" do

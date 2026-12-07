@@ -1,34 +1,20 @@
+<%# A thin footer: the period's numbers and what the colours mean. %>
 <%# locals: (tasks:, period:) %>
 <% open_count = tasks.count(&:open?) %>
 <% done_count = tasks.count(&:completed?) %>
 <% overdue_count = tasks.count(&:overdue?) %>
-<section class="card" aria-labelledby="calendar-summary-title">
-  <div class="card__header">
-    <h2 class="card__title" id="calendar-summary-title"><%= period.month? ? "Este mês" : "Esta semana" %></h2>
-  </div>
-  <div class="calendar-summary">
-    <div class="stat stat--terracotta">
-      <div class="stat__value"><%= open_count %></div>
-      <div class="stat__label">por fazer</div>
-    </div>
-    <div class="stat stat--olive">
-      <div class="stat__value"><%= done_count %></div>
-      <div class="stat__label"><%= done_count == 1 ? "concluída" : "concluídas" %></div>
-    </div>
-  </div>
-  <% if overdue_count.positive? %>
-    <p class="calendar-summary__overdue small">
-      <span class="badge badge--overdue"><%= overdue_count %> em atraso</span>
-    </p>
-  <% end %>
-
-  <h3 class="calendar-legend__title">Legenda</h3>
-  <ul class="calendar-legend">
+<footer class="cal-foot" aria-label="<%= period.month? ? "Este mês" : "Esta semana" %>">
+  <p class="cal-foot__numbers">
+    <strong><%= open_count %></strong> por fazer ·
+    <strong><%= done_count %></strong> <%= done_count == 1 ? "concluída" : "concluídas" %>
+    <% if overdue_count.positive? %> · <span class="cal-foot__overdue"><strong><%= overdue_count %></strong> em atraso</span><% end %>
+  </p>
+  <ul class="calendar-legend" aria-label="Legenda">
     <% Task::STATUSES.each do |status| %>
       <li><span class="calendar-legend__swatch calendar-item--<%= status.dasherize %>" aria-hidden="true"></span><%= BadgesHelper::STATUS_LABELS[status] %></li>
     <% end %>
     <li><span class="calendar-legend__swatch calendar-item--overdue" aria-hidden="true"></span>Em atraso</li>
     <li><span class="calendar-legend__swatch calendar-item--event" aria-hidden="true"></span>Evento</li>
-    <li><%= icon :calendar, size: 13, class: "calendar-legend__icon" %>Sincroniza com o Google</li>
+    <li><%= icon :flag, size: 12, class: "calendar-legend__icon" %>Prazo</li>
   </ul>
-</section>
+</footer>

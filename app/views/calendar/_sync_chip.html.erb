@@ -1,0 +1,19 @@
+<%# Google Calendar in one small chip: its state, a sync button, and the page to manage it. %>
+<%# locals: (connection:, configured:) %>
+<div class="cal-sync<%= " cal-sync--error" if connection && !connection.active? %>">
+  <%= link_to calendar_connection_path, class: "cal-sync__label", title: (connection&.last_error.presence || "Gerir a ligação ao Google Calendar") do %>
+    <%= icon :calendar, size: 14 %>
+    <% if connection.nil? %>
+      <%= configured ? "Ligar Google" : "Google: não configurado" %>
+    <% elsif connection.active? %>
+      Google · <%= calendar_last_synced(connection).downcase_first %>
+    <% else %>
+      Google: erro na ligação
+    <% end %>
+  <% end %>
+  <% if connection&.active? %>
+    <%= button_to sync_calendar_connection_path, class: "cal-sync__button", title: "Sincronizar agora", "aria-label": "Sincronizar agora" do %>
+      <%= icon :refresh, size: 14 %>
+    <% end %>
+  <% end %>
+</div>

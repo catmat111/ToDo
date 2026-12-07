@@ -1,0 +1,55 @@
+<% content_for :title, "Escolher contactos" %>
+<p class="breadcrumb"><%= link_to "Contactos", contacts_path %> / <%= link_to "Importar do LinkedIn", new_contact_import_path %></p>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Escolhe quem importar</h1>
+    <p class="page-header__subtitle">
+      <%= pluralize(@connections.size, "conexão", plural: "conexões") %> no ficheiro ·
+      <strong><%= @recruiters.size %></strong> <%= @recruiters.size == 1 ? "parece recrutador" : "parecem recrutadores" %> (já marcados).
+    </p>
+  </div>
+</div>
+
+<%= form_with url: contact_import_path, class: "ci-form", data: { turbo: false, controller: "check-all" } do |f| %>
+  <%= hidden_field_tag :csv, @csv, id: nil %>
+
+  <% [ [ "Recrutadores", @recruiters, true ], [ "Outras conexões", @others, false ] ].each do |title, list, checked| %>
+    <% next if list.empty? %>
+    <section class="card card--flush ci-group" aria-label="<%= title %>">
+      <header class="ci-group__head">
+        <h2 class="card__title"><%= title %> <span class="muted small">(<%= list.size %>)</span></h2>
+        <span class="cluster small">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="check-all#all" data-check-all-group-param="<%= checked %>">Marcar todos</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="check-all#none" data-check-all-group-param="<%= checked %>">Nenhum</button>
+        </span>
+      </header>
+      <div class="table-wrap">
+        <table class="table ci-table">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Importar</span></th><th scope="col">Nome</th><th scope="col">Cargo</th><th scope="col">Empresa</th><th scope="col">Ligados desde</th></tr>
+          </thead>
+          <tbody>
+            <% list.each do |connection| %>
+              <tr>
+                <td><%= check_box_tag "rows[]", connection.index, checked, id: "row-#{connection.index}", data: { group: checked } %></td>
+                <td>
+                  <label for="row-<%= connection.index %>" class="ci-name"><%= connection.name %></label>
+                  <% if connection.url %><%= link_to "perfil", connection.url, target: "_blank", rel: "noopener noreferrer", class: "small" %><% end %>
+                </td>
+                <td class="small"><%= connection.position || "—" %></td>
+                <td class="small"><%= connection.company || "—" %></td>
+                <td class="small muted nowrap"><%= connection.connected_on %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <div class="ci-actions">
+    <%= link_to "Cancelar", contacts_path, class: "btn btn--ghost" %>
+    <%= f.button class: "btn btn--primary" do %><%= icon :check, size: 16 %> Importar selecionados<% end %>
+  </div>
+<% end %>

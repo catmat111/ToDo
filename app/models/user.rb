@@ -5,6 +5,8 @@ class User < ApplicationRecord
   AVATAR_MAX_SIZE = 5.megabytes
 
   has_secure_password
+  # LinkedIn Member Data Portability API token (EU members reading their own connections).
+  encrypts :linkedin_token
   # Uploaded profile photo (Active Storage). avatar_url remains as an alternative.
   has_one_attached :avatar
   validate :avatar_is_a_small_image

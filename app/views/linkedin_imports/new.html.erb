@@ -8,6 +8,22 @@
   </div>
 </div>
 
+<%# EU/EEA members: straight from LinkedIn, with the same token as the contacts import. %>
+<section class="card card--mustard ci-api" aria-labelledby="li-api">
+  <h2 class="card__title" id="li-api">Ligação direta ao LinkedIn <span class="badge">UE</span></h2>
+  <% if Current.user.linkedin_token.present? %>
+    <p class="small muted">Traz as candidaturas que fizeste no LinkedIn, Easy Apply incluído. Isto também acontece sozinho todas as manhãs; as novas aparecem nas notificações.</p>
+    <%= button_to linkedin_import_path, params: { source: "linkedin_api" }, class: "btn btn--primary", form: { data: { turbo: false } } do %>
+      <%= icon :refresh, size: 16 %> Buscar candidaturas do LinkedIn
+    <% end %>
+  <% else %>
+    <p class="small">Como estás na UE, podes ligar o LinkedIn uma vez e as candidaturas passam a vir sozinhas, sem ficheiro.
+      <%= link_to "Configurar a ligação", new_contact_import_path(anchor: "ci-api") %> (o mesmo token serve para contactos e candidaturas).</p>
+  <% end %>
+</section>
+
+<p class="ci-or small muted">— ou, se preferires, com o ficheiro —</p>
+
 <div class="grid grid--2">
   <section class="card card--accent" aria-labelledby="li-steps">
     <h2 class="card__title" id="li-steps">1. Pede os teus dados ao LinkedIn</h2>

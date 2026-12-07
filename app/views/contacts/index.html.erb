@@ -1,17 +1,67 @@
 <% content_for :title, "Contactos" %>
+<%# LinkedinApplicationsSyncJob refreshes this page after reading the LinkedIn inbox. %>
+<%= turbo_stream_from Current.user, :contacts %>
 
 <div class="page-header">
   <div>
     <h1 class="page-header__title">Contactos</h1>
-    <p class="page-header__subtitle">Recrutadores e pessoas com quem falaste.</p>
+    <p class="page-header__subtitle">
+      Recrutadores e pessoas com quem falaste.
+      <% if (synced = Current.user.linkedin_token.present? && Current.user.linkedin_messages_synced_at) %>
+        <span class="contact-inbox__synced" title="<%= format_datetime(synced) %>">Mensagens do LinkedIn lidas há <%= time_ago_in_words(synced) %>.</span>
+      <% end %>
+    </p>
   </div>
   <div class="page-header__actions">
     <%= link_to companies_path, class: "btn btn--outline" do %><%= icon :briefcase %> Empresas<% end %>
+    <%= link_to new_contact_import_path, class: "btn btn--outline" do %><%= icon :refresh %> Importar do LinkedIn<% end %>
+    <% if Current.user.linkedin_token.present? %>
+      <%= button_to linkedin_messages_contacts_path, class: "btn btn--outline", form: { data: { turbo: false } } do %><%= icon :refresh %> Atualizar mensagens<% end %>
+    <% end %>
     <%= link_to new_contact_path, class: "btn btn--primary" do %><%= icon :plus %> Novo contacto<% end %>
   </div>
 </div>
 
+<% if @messaged.any? %>
+  <%# Recruiters who wrote on LinkedIn — the ones waiting for an answer stand out. %>
+  <section class="contact-inbox" aria-labelledby="contact-inbox-title">
+    <h2 class="contact-inbox__title" id="contact-inbox-title">
+      Mensagens de recrutadores
+      <% if (waiting = @messaged.count(&:awaiting_reply?)).positive? %><span class="badge badge--overdue"><%= waiting %> por responder</span><% end %>
+    </h2>
+    <div class="contact-inbox__list">
+      <% @messaged.each do |contact| %>
+        <article class="contact-msg<%= " contact-msg--waiting" if contact.awaiting_reply? %>">
+          <header class="contact-msg__head">
+            <span class="contact-msg__name"><%= contact.name %></span>
+            <time class="contact-msg__when" datetime="<%= contact.last_message_at.iso8601 %>" title="<%= format_datetime(contact.last_message_at) %>">há <%= time_ago_in_words(contact.last_message_at) %></time>
+          </header>
+          <% if contact.role.present? || contact.company %>
+            <p class="contact-msg__role"><%= [ contact.role.presence, contact.company&.name ].compact.join(" · ") %></p>
+          <% end %>
+          <p class="contact-msg__text"><% if contact.last_message_from_me? %><span class="contact-msg__me">Tu:</span> <% end %>“<%= contact.last_message_excerpt %>”</p>
+          <footer class="contact-msg__foot">
+            <span class="badge <%= contact.awaiting_reply? ? "badge--overdue" : "badge--completed" %>">
+              <%= contact.awaiting_reply? ? "Por responder" : contact.reply_dismissed? ? "Concluído" : "Respondido" %>
+            </span>
+            <span class="contact-msg__actions">
+              <% if contact.linkedin_url.present? %>
+                <%= link_to "Abrir no LinkedIn", contact.linkedin_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn--ghost btn--sm" %>
+              <% end %>
+              <% if contact.awaiting_reply? %>
+                <%= button_to dismiss_reply_contact_path(contact), method: :patch, class: "contact-msg__done",
+                      title: "Concluído — não precisa de resposta", aria: { label: "Marcar como concluído" } do %><%= icon :check, size: 14 %><% end %>
+              <% end %>
+            </span>
+          </footer>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <% if @contacts.any? %>
+  <% if @messaged.any? %><h2 class="contact-inbox__title">Todos os contactos</h2><% end %>
   <div class="grid grid--3">
     <% @contacts.each do |contact| %>
       <div class="card"><%= render "contacts/contact", contact: contact %></div>

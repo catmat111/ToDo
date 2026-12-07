@@ -3,6 +3,7 @@ class Contact < ApplicationRecord
   belongs_to :user
   belongs_to :company, optional: true
   has_many :job_applications, dependent: :nullify
+  has_many :notifications, as: :notifiable, dependent: :nullify
 
   normalizes :name, with: ->(n) { n.squish }
   normalizes :email, with: ->(e) { e.strip.downcase.presence }
@@ -16,6 +17,15 @@ class Contact < ApplicationRecord
   validate :company_belongs_to_user
 
   scope :alphabetical, -> { order(Arel.sql("LOWER(contacts.name)")) }
+
+  # A LinkedIn message that needed no answer — marked "Concluído" on the contacts page.
+  def dismiss_reply!
+    update!(awaiting_reply: false, reply_dismissed_at: Time.current)
+  end
+
+  def reply_dismissed?
+    reply_dismissed_at.present? && last_message_at.present? && reply_dismissed_at >= last_message_at
+  end
 
   def label
     [ name, role.presence, company&.name ].compact.join(" · ")

@@ -1,6 +1,6 @@
 <%# locals: (contact:, job_application: nil) %>
 <div class="contact">
-  <span class="contact__name"><%= contact.name %></span>
+  <span class="contact__name"><%= contact.name %><% if contact.awaiting_reply? %> <span class="badge badge--overdue" title="Enviou-te mensagem no LinkedIn">Por responder</span><% end %></span>
   <% if contact.role.present? || contact.company %>
     <span class="contact__role"><%= [ contact.role.presence, contact.company&.name ].compact.join(" · ") %></span>
   <% end %>

@@ -2,42 +2,47 @@
 <% tasks = @agenda.tasks_in_focus %>
 <% events = @agenda.events_in_focus %>
 
-<div class="page-header">
-  <div>
-    <h1 class="page-header__title">Calendário</h1>
-    <p class="page-header__subtitle">
-      <%= pluralize(tasks.size, "tarefa", plural: "tarefas") %> e <%= pluralize(events.size, "evento", plural: "eventos") %>
-      <%= @period.month? ? "neste mês" : "nesta semana" %>
-    </p>
-  </div>
-  <nav class="page-header__actions calendar-nav" aria-label="Navegação do calendário">
-    <%= link_to calendar_path(@period.previous_params), class: "btn btn--outline btn--icon calendar-nav__arrow",
-                "aria-label": @period.month? ? "Mês anterior" : "Semana anterior", rel: "prev" do %>
-      <span aria-hidden="true">‹</span>
-    <% end %>
-    <%= link_to "Hoje", calendar_path(@period.today_params),
-                class: [ "btn btn--sm", @period.contains_today? ? "btn--secondary" : "btn--outline" ],
-                "aria-current": (@period.contains_today? ? "date" : nil) %>
-    <%= link_to calendar_path(@period.next_params), class: "btn btn--outline btn--icon calendar-nav__arrow",
-                "aria-label": @period.month? ? "Mês seguinte" : "Semana seguinte", rel: "next" do %>
-      <span aria-hidden="true">›</span>
-    <% end %>
-    <%= link_to new_event_path(date: (@period.contains_today? ? Time.zone.today : @period.days.first).iso8601), class: "btn btn--primary btn--sm" do %>
-      <%= icon :plus, size: 15 %> Novo evento
-    <% end %>
-  </nav>
-</div>
+<%# Fits the screen without scrolling: one toolbar row, the calendar filling the rest,
+    and a thin footer with the month's numbers and the legend. %>
+<div class="cal">
+  <header class="cal-bar">
+    <div class="cal-bar__title">
+      <h1 class="cal-bar__heading" id="calendar-period-title"><span class="sr-only">Calendário — </span><%= @period.title %></h1>
+      <p class="cal-bar__sub">
+        <%= pluralize(tasks.size, "tarefa", plural: "tarefas") %> · <%= pluralize(events.size, "evento", plural: "eventos") %>
+      </p>
+    </div>
 
-<nav class="tabs" aria-label="Vista do calendário">
-  <%= link_to "Mês", calendar_path(@period.month_params), class: [ "tabs__link", ("is-active" if @period.month?) ],
-              "aria-current": (@period.month? ? "page" : nil) %>
-  <%= link_to "Semana", calendar_path(@period.week_params), class: [ "tabs__link", ("is-active" if @period.week?) ],
-              "aria-current": (@period.week? ? "page" : nil) %>
-</nav>
+    <nav class="cal-bar__views" aria-label="Vista do calendário">
+      <%= link_to "Mês", calendar_path(@period.month_params), class: [ "cal-seg", ("is-active" if @period.month?) ],
+                  "aria-current": (@period.month? ? "page" : nil) %>
+      <%= link_to "Semana", calendar_path(@period.week_params), class: [ "cal-seg", ("is-active" if @period.week?) ],
+                  "aria-current": (@period.week? ? "page" : nil) %>
+    </nav>
 
-<div class="grid grid--sidebar calendar-layout">
-  <section class="calendar-main" aria-labelledby="calendar-period-title">
-    <h2 class="calendar-period-title" id="calendar-period-title"><%= @period.title %></h2>
+    <nav class="cal-bar__nav calendar-nav" aria-label="Navegação do calendário">
+      <%= link_to calendar_path(@period.previous_params), class: "btn btn--outline btn--icon btn--sm calendar-nav__arrow",
+                  "aria-label": @period.month? ? "Mês anterior" : "Semana anterior", rel: "prev" do %>
+        <span aria-hidden="true">‹</span>
+      <% end %>
+      <%= link_to "Hoje", calendar_path(@period.today_params),
+                  class: [ "btn btn--sm", @period.contains_today? ? "btn--secondary" : "btn--outline" ],
+                  "aria-current": (@period.contains_today? ? "date" : nil) %>
+      <%= link_to calendar_path(@period.next_params), class: "btn btn--outline btn--icon btn--sm calendar-nav__arrow",
+                  "aria-label": @period.month? ? "Mês seguinte" : "Semana seguinte", rel: "next" do %>
+        <span aria-hidden="true">›</span>
+      <% end %>
+    </nav>
+
+    <div class="cal-bar__end">
+      <%= render "calendar/sync_chip", connection: @connection, configured: @configured %>
+      <%= link_to new_event_path(date: (@period.contains_today? ? Time.zone.today : @period.days.first).iso8601), class: "btn btn--primary btn--sm" do %>
+        <%= icon :plus, size: 15 %> Novo evento
+      <% end %>
+    </div>
+  </header>
+
+  <section class="cal-main" aria-labelledby="calendar-period-title">
     <% if @period.month? %>
       <%= render "calendar/month", period: @period, agenda: @agenda %>
     <% else %>
@@ -45,8 +50,5 @@
     <% end %>
   </section>
 
-  <aside class="stack calendar-aside" aria-label="Resumo e sincronização">
-    <%= render "calendar/sync_card", connection: @connection, configured: @configured %>
-    <%= render "calendar/summary", tasks: tasks, period: @period %>
-  </aside>
+  <%= render "calendar/summary", tasks: tasks, period: @period %>
 </div>

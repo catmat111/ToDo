@@ -294,3 +294,75 @@
 .calendar-span--end .calendar-span__title { flex: 1 1 auto; width: auto; min-width: 0; }
 .calendar-span__due { flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--item-color); }
 .calendar-week__item--span { background: color-mix(in srgb, var(--item-color) 16%, var(--color-surface)); }
+
+/* ==========================================================================
+   Whole page on one screen (no scrolling): toolbar · calendar · footer.
+   --cal-h is the calendar's height; month rows split it by the number of weeks.
+   ========================================================================== */
+.content:has(> .cal) { max-width: 1280px; padding-bottom: var(--space-4); }
+.cal { --cal-h: max(440px, calc(100dvh - 215px)); display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* Toolbar */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.cal-bar__title { display: flex; align-items: baseline; gap: var(--space-3); margin-right: auto; min-width: 0; }
+.cal-bar__heading { margin: 0; font-size: 1.9rem; font-style: italic; color: var(--color-primary); white-space: nowrap; }
+.cal-bar__heading::after { display: none; }
+.cal-bar__sub { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); white-space: nowrap; }
+.cal-bar__views { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--color-surface-2); border: 1px solid var(--color-border); }
+.cal-seg { padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); text-decoration: none; }
+.cal-seg:hover { color: var(--color-text); }
+.cal-seg.is-active { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 3px rgba(56, 44, 35, 0.12); }
+.cal-bar__nav { display: inline-flex; align-items: center; gap: var(--space-1); }
+.cal-bar__nav .calendar-nav__arrow { width: 32px; height: 32px; font-size: 1.15rem; }
+.cal-bar__end { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Google chip */
+.cal-sync {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--olive) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--olive) 30%, transparent);
+  font-size: 0.8rem;
+}
+.cal-sync--error { background: var(--color-danger-soft); border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); }
+.cal-sync form { margin: 0; display: flex; }
+.cal-sync__label { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); text-decoration: none; padding: 3px 4px 3px 0; }
+.cal-sync__label:hover { color: var(--color-primary); }
+.cal-sync__button { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--olive); cursor: pointer; }
+.cal-sync__button:hover { background: color-mix(in srgb, var(--olive) 18%, transparent); }
+
+/* Month: rows share the height; each day clips what doesn't fit ("+N mais" says it) */
+.cal-main { min-height: 0; }
+.cal-main .calendar-month-wrap { margin: 0; }
+.cal .calendar-month { --row-h: calc((var(--cal-h) - 32px) / var(--rows, 5)); }
+.cal .calendar-month th { padding: 6px 8px; }
+.cal .calendar-day { height: var(--row-h); padding: 4px 6px; }
+/* Clips only top and bottom (clip-path), so deadline lines and their titles still reach across days. */
+.calendar-day__body { max-height: calc(var(--row-h) - 52px); clip-path: inset(0 -100vw); }
+.cal .calendar-day__header { margin-bottom: 2px; }
+.cal .calendar-day__number { min-width: 24px; height: 24px; font-size: 0.85rem; }
+.cal .calendar-day__more { margin-top: 2px; }
+
+/* Week: seven columns side by side, each scrolling on its own if it's full */
+.cal .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); height: var(--cal-h); }
+.cal .calendar-week__day { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: var(--space-2); }
+.cal .calendar-week__date { font-size: 1.6rem; }
+.cal .calendar-week__items { gap: 6px; }
+.cal .calendar-week__item { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 8px; }
+.cal .calendar-week__time { font-size: 0.75rem; }
+.cal .calendar-week__link { font-size: 0.85rem; }
+.cal .calendar-week__meta { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Footer */
+.cal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); font-size: 0.82rem; color: var(--color-text-muted); }
+.cal-foot__numbers { margin: 0; }
+.cal-foot__numbers strong { color: var(--color-text); }
+.cal-foot__overdue strong { color: var(--color-danger); }
+.cal-foot .calendar-legend { display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font-size: 0.8rem; }
+
+/* Narrow screens: let it scroll again — a week in seven columns doesn't fit a phone. */
+@media (max-width: 760px) {
+  .cal { --cal-h: auto; }
+  .cal .calendar-day { height: 96px; }
+  .calendar-day__body { max-height: 60px; }
+  .cal .calendar-week { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .cal-bar__title { width: 100%; }
+}

@@ -1,8 +1,8 @@
 <%# locals: (period:, agenda:) %>
-<% max_items = 3 %>
-<% max_lanes = 3 %>
+<% max_items = 2 %>
+<% max_lanes = 2 %>
 <div class="card card--flush calendar-month-wrap">
-  <table class="calendar-month">
+  <table class="calendar-month" style="--rows: <%= period.weeks.size %>">
     <caption class="sr-only">Tarefas de <%= period.title %>, por dia</caption>
     <thead>
       <tr>
@@ -34,6 +34,7 @@
                 <%= link_to new_event_path(date: date.iso8601), class: "calendar-day__add",
                       title: "Novo evento", "aria-label": "Novo evento a #{calendar_full_date(date)}" do %><%= icon :plus, size: 12 %><% end %>
               </div>
+              <div class="calendar-day__body">
               <%# Deadline lines, one lane each (an empty slot keeps the lines below at their height). %>
               <% if lane_spans.any? %>
                 <div class="calendar-spans">
@@ -56,6 +57,7 @@
                   <% end %>
                 </ul>
               <% end %>
+              </div>
               <% more = [ day_count - max_items, 0 ].max + hidden_spans %>
               <% if more.positive? %>
                 <%= link_to "+#{more} mais", calendar_path(view: "week", date: date.iso8601),
@@ -68,11 +70,3 @@
     </tbody>
   </table>
 </div>
-
-<% if agenda.tasks_in_focus.empty? && agenda.events_in_focus.empty? && agenda.spans.empty? %>
-  <div class="calendar-empty">
-    <%= render "shared/empty_state", title: "Nada marcado para este mês",
-                                     body: "As tarefas com prazo ou data de início aparecem aqui automaticamente. Também podes marcar eventos.",
-                                     action: link_to("Novo evento", new_event_path, class: "btn btn--primary") %>
-  </div>
-<% end %>
